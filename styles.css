@@ -13,10 +13,12 @@
   --max-width: 1040px;
   --cor: var(--accent);
   color-scheme: dark;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-family: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-family: var(--font-family);
   font-weight: 400;
   letter-spacing: normal;
   --font-size: 14px;
+  --link-transform: uppercase;
 }
 
 * {
@@ -237,7 +239,7 @@ button.danger:hover {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 10px 14px 10px 38px;
   background: var(--panel-2);
   border-bottom: 1px solid var(--line);
 }
@@ -249,7 +251,7 @@ button.danger:hover {
 h2 {
   margin: 0;
   color: var(--cor, var(--accent));
-  font-size: 0.93em;
+  font-size: 1em;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -293,7 +295,7 @@ li.alvo-depois {
 }
 
 .editando li .alca {
-  margin-left: 12px;
+  margin-left: 14px;
   margin-right: 0;
 }
 
@@ -301,13 +303,31 @@ li a {
   flex: 1;
   display: flex;
   align-items: center;
+  gap: 8px;
   min-width: 0;
-  min-height: 36px;
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 0 14px;
   color: var(--text);
   text-decoration: none;
+  text-transform: var(--link-transform);
   background: transparent;
-  font-weight: 500;
+  font-weight: 700;
+}
+
+.favicon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border-radius: 2px;
+  object-fit: contain;
+}
+
+.link-nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 li a:hover,
@@ -327,6 +347,7 @@ li a:focus-visible {
   padding-left: 8px;
   color: var(--muted);
   font-size: 11px;
+  text-transform: none;
 }
 
 li .x {
@@ -343,9 +364,9 @@ li .x {
 
 .add {
   width: 100%;
-  min-height: 36px;
+  min-height: 40px;
   margin-top: auto;
-  padding: 0 12px;
+  padding: 0 14px;
   color: var(--muted);
   text-align: left;
   background: transparent;
@@ -556,7 +577,7 @@ kbd {
 
 #resultados li {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
   gap: 12px;
   padding: 10px 16px;
   cursor: pointer;
@@ -568,6 +589,7 @@ kbd {
 }
 
 #resultados .g {
+  margin-left: auto;
   color: var(--muted);
   font-size: 12px;
 }

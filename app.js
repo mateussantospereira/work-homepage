@@ -27,6 +27,12 @@ const tamanhoFonte = (v) => {
   const n = Number(v);
   return Number.isFinite(n) ? Math.min(24, Math.max(11, Math.round(n))) : FONTE_PADRAO;
 };
+const FONTES = {
+  monospace: { nome: "Monospace", valor: 'ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace' },
+  arial: { nome: "Arial", valor: "Arial, Helvetica, sans-serif" },
+  system: { nome: "System UI", valor: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' },
+};
+const FONTE_FAMILIA_PADRAO = "monospace";
 
 const GRUPOS_PADRAO = [
   { nome: "Trabalho", links: [] },
@@ -40,6 +46,8 @@ const PADRAO = {
   searchProvider: PROVEDOR_PADRAO,
   ...CORES_PADRAO,
   fontSize: FONTE_PADRAO,
+  fontFamily: FONTE_FAMILIA_PADRAO,
+  linksMaiusculos: true,
   ambientes: ["Ambiente 1", "Ambiente 2"].map((nome) => ({
     nome,
     url: "",
@@ -68,6 +76,18 @@ function normalizarInstancia(v) {
   if (/^https?:\/\//i.test(v)) return v;
   if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return "";
   return "https://" + v;
+}
+
+function faviconUrl(u) {
+  try {
+    const href = normalizarUrl(u);
+    if (!href || href.startsWith("/")) return "";
+    const url = new URL(href);
+    if (!/^https?:$/i.test(url.protocol)) return "";
+    return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(url.hostname) + "&sz=32";
+  } catch {
+    return "";
+  }
 }
 
 function validarLink(l) {
@@ -115,6 +135,8 @@ function normalizarEstado(e) {
     text: corValida(base.text) ? base.text : CORES_PADRAO.text,
     muted: corValida(base.muted) ? base.muted : CORES_PADRAO.muted,
     fontSize: tamanhoFonte(base.fontSize),
+    fontFamily: FONTES[base.fontFamily] ? base.fontFamily : FONTE_FAMILIA_PADRAO,
+    linksMaiusculos: base.linksMaiusculos !== false,
   };
 }
 
@@ -306,6 +328,8 @@ function desenhar() {
   document.documentElement.style.setProperty("--text", corValida(estado.text) ? estado.text : CORES_PADRAO.text);
   document.documentElement.style.setProperty("--muted", corValida(estado.muted) ? estado.muted : CORES_PADRAO.muted);
   document.documentElement.style.setProperty("--font-size", tamanhoFonte(estado.fontSize) + "px");
+  document.documentElement.style.setProperty("--font-family", (FONTES[estado.fontFamily] || FONTES[FONTE_FAMILIA_PADRAO]).valor);
+  document.documentElement.style.setProperty("--link-transform", estado.linksMaiusculos ? "uppercase" : "none");
   document.getElementById("principal").classList.toggle("editando", editando);
   atualizarBuscaSite();
   const btnEditar = document.getElementById("btnEditar");
@@ -345,7 +369,10 @@ function desenhar() {
 
     const ul = el("ul");
     linksVisiveis.forEach(({ l, li }) => {
-      const a = el("a", { textContent: l.nome });
+      const a = el("a");
+      const fav = faviconUrl(l.url);
+      if (fav) a.append(el("img", { className: "favicon", src: fav, alt: "", width: 16, height: 16, loading: "lazy", onerror: (ev) => { ev.target.style.display = "none"; } }));
+      a.append(el("span", { className: "link-nome", textContent: l.nome }));
       const item = el("li", { dataset: { g: String(gi), l: String(li) } });
       if (editando) {
         a.tabIndex = 0;
@@ -415,6 +442,10 @@ function desenhar() {
   Object.entries(PROVEDORES).forEach(([id, p]) => providerSelect.append(el("option", { value: id, textContent: p.nome, selected: estado.searchProvider === id })));
   providerSelect.onchange = () => { estado.searchProvider = providerSelect.value; salvar(); atualizarBuscaSite(); };
 
+  const fontSelect = el("select", { id: "fontFamily" });
+  Object.entries(FONTES).forEach(([id, f]) => fontSelect.append(el("option", { value: id, textContent: f.nome, selected: estado.fontFamily === id })));
+  fontSelect.onchange = () => { estado.fontFamily = fontSelect.value; salvar(); desenhar(); };
+
   painel.append(el("div", { className: "painel" },
     el("p", { className: "painel-dica", textContent: "Cada ambiente tem seus próprios grupos e links. Clique em um link/ambiente para editar, arraste para reordenar, ou use Alt + setas." }),
 
@@ -434,8 +465,16 @@ function desenhar() {
     el("section", { className: "painel-secao" },
       el("h3", { textContent: "Tipografia" }),
       el("div", { className: "painel-linha" },
+        el("label", { htmlFor: "fontFamily", textContent: "Fonte" }),
+        fontSelect
+      ),
+      el("div", { className: "painel-linha" },
         el("label", { htmlFor: "fontSize", textContent: "Tamanho da fonte" }),
         el("input", { id: "fontSize", type: "number", min: "11", max: "24", value: String(tamanhoFonte(estado.fontSize)), oninput: (ev) => { estado.fontSize = tamanhoFonte(ev.target.value); salvar(); document.documentElement.style.setProperty("--font-size", estado.fontSize + "px"); } })
+      ),
+      el("div", { className: "painel-linha" },
+        el("label", { htmlFor: "linksMaiusculos", textContent: "Links em maiúsculas" }),
+        el("input", { id: "linksMaiusculos", type: "checkbox", checked: estado.linksMaiusculos !== false, onchange: (ev) => { estado.linksMaiusculos = ev.target.checked; salvar(); desenhar(); } })
       )
     ),
 
@@ -510,7 +549,13 @@ function filtrarKeyboard() {
   sel = 0; lista.replaceChildren();
   if (!achados.length) lista.append(el("li", { className: "vazio", textContent: "Nada encontrado" }));
   achados.forEach((it, i) => {
-    const li = el("li", {}, el("span", { textContent: it.nome }), el("span", { className: "g", textContent: it.grupo }));
+    const filhos = [];
+    if (it.tipo === "link") {
+      const fav = faviconUrl(it.link.url);
+      if (fav) filhos.push(el("img", { className: "favicon", src: fav, alt: "", width: 16, height: 16, loading: "lazy", onerror: (ev) => { ev.target.style.display = "none"; } }));
+    }
+    filhos.push(el("span", { textContent: it.nome }), el("span", { className: "g", textContent: it.grupo }));
+    const li = el("li", {}, ...filhos);
     li.onclick = (ev) => escolherKeyboard(it, ev.ctrlKey);
     li.onmousemove = () => { if (sel !== i) { sel = i; marcarKeyboard(); } };
     lista.append(li);
