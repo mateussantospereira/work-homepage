@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home Page</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="cabecalho">
+      <div class="cabecalho-inner">
+        <div class="relogio-data">
+          <p class="relogio" id="relogio"></p>
+          <p class="data" id="data"></p>
+        </div>
+        <div class="topo-direita">
+          <button
+            id="buscaAtalho"
+            class="busca-atalho"
+            type="button"
+            title="Atalho: /"
+            aria-label="Buscar (atalho /)"
+          >/</button>
+          <div
+            class="ambientes"
+            id="ambientes"
+            role="group"
+            aria-label="Ambiente"
+          ></div>
+          <button id="btnEditar" type="button" title="Atalho: E">Editar</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="principal">
+      <form
+        id="siteSearch"
+        class="site-search"
+        action="https://www.google.com/search"
+        method="get"
+        target="_blank"
+        role="search"
+      >
+        <input
+          id="siteSearchQ"
+          name="q"
+          type="search"
+          placeholder="Buscar no Google..."
+          aria-label="Buscar na web"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="siteSearchSubmit" type="submit">Google</button>
+      </form>
+
+      <div class="grupos" id="grupos"></div>
+      <p id="sem-resultados" class="sem-resultados oculto">Nenhum link encontrado.</p>
+      <div id="painel"></div>
+      <input id="arquivo" class="oculto" type="file" accept=".json,application/json" />
+    </main>
+
+    <dialog id="dlg"><form></form></dialog>
+    <dialog id="busca-keyboard" aria-label="Buscar">
+      <input
+        id="buscaTxt"
+        type="text"
+        placeholder="Buscar link ou ambiente..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <ul id="resultados"></ul>
+      <p class="dica-busca">
+        <span>↑ ↓ navegar</span><span>Enter abrir</span><span>Esc fechar</span>
+      </p>
+    </dialog>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
