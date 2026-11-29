@@ -239,7 +239,7 @@ button.danger:hover {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px 10px 38px;
+  padding: 8px 14px 8px 38px;
   background: var(--panel-2);
   border-bottom: 1px solid var(--line);
 }
