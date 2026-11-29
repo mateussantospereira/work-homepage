@@ -253,8 +253,6 @@ h2 {
   color: var(--cor, var(--accent));
   font-size: 1em;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .alca {
@@ -435,8 +433,6 @@ dialog .msg {
   font-size: 13px;
   font-weight: 700;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .painel-dica {
