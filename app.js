@@ -48,6 +48,7 @@ const PADRAO = {
   fontSize: FONTE_PADRAO,
   fontFamily: FONTE_FAMILIA_PADRAO,
   linksMaiusculos: true,
+  abrirNovaAba: true,
   ambientes: ["Ambiente 1", "Ambiente 2"].map((nome) => ({
     nome,
     url: "",
@@ -78,22 +79,48 @@ function normalizarInstancia(v) {
   return "https://" + v;
 }
 
-function faviconUrl(u) {
+function faviconCandidatos(u, iconeManual) {
+  const candidatos = [];
+  const manual = texto(iconeManual);
+  if (manual) {
+    const m = normalizarUrl(manual);
+    if (m && /^https?:\/\//i.test(m)) candidatos.push(m);
+  }
   try {
     const href = normalizarUrl(u);
-    if (!href || href.startsWith("/")) return "";
+    if (!href || href.startsWith("/")) return candidatos;
     const url = new URL(href);
-    if (!/^https?:$/i.test(url.protocol)) return "";
-    return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(url.hostname) + "&sz=32";
-  } catch {
-    return "";
-  }
+    if (!/^https?:$/i.test(url.protocol)) return candidatos;
+    const origem = url.origin;
+    candidatos.push(origem + "/favicon.ico");
+    candidatos.push("https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=" + encodeURIComponent(origem) + "&size=32");
+    candidatos.push("https://icons.duckduckgo.com/ip3/" + encodeURIComponent(url.hostname) + ".ico");
+  } catch {}
+  return [...new Set(candidatos)];
+}
+
+function criarFavicon(link) {
+  const candidatos = faviconCandidatos(link?.url, link?.icone);
+  if (!candidatos.length) return null;
+  let i = 0;
+  const img = el("img", { className: "favicon", alt: "", width: 16, height: 16, loading: "lazy" });
+  img.onerror = () => {
+    i += 1;
+    if (i < candidatos.length) img.src = candidatos[i];
+    else img.style.display = "none";
+  };
+  img.src = candidatos[0];
+  return img;
 }
 
 function validarLink(l) {
   const nome = texto(l?.nome);
   const url = normalizarUrl(l?.url);
-  return nome && url ? { nome, url } : null;
+  if (!nome || !url) return null;
+  const icone = normalizarUrl(texto(l?.icone));
+  const link = { nome, url };
+  if (icone && /^https?:\/\//i.test(icone)) link.icone = icone;
+  return link;
 }
 
 function validarGrupo(g, i) {
@@ -137,6 +164,7 @@ function normalizarEstado(e) {
     fontSize: tamanhoFonte(base.fontSize),
     fontFamily: FONTES[base.fontFamily] ? base.fontFamily : FONTE_FAMILIA_PADRAO,
     linksMaiusculos: base.linksMaiusculos !== false,
+    abrirNovaAba: base.abrirNovaAba !== false,
   };
 }
 
@@ -158,10 +186,11 @@ const gruposAtivos = () => estado.ambientes[estado.ativo].grupos;
 const corSite = () => (corValida(estado.cor) ? estado.cor : COR_PADRAO);
 const corFundo = () => (corValida(estado.fundo) ? estado.fundo : FUNDO_PADRAO);
 
-function abrirLink(l, novaAba = true) {
+function abrirLink(l, novaAba) {
   const url = normalizarUrl(l.url);
   if (!url) return;
-  window.open(url, novaAba ? "_blank" : "_self", "noopener,noreferrer");
+  const abrir = novaAba ?? (estado.abrirNovaAba !== false);
+  window.open(url, abrir ? "_blank" : "_self", "noopener,noreferrer");
 }
 
 function el(tag, props = {}, ...filhos) {
@@ -221,21 +250,25 @@ function dialogo({ titulo, mensagem, campos = [], salvarTexto = "Salvar", perigo
 
 function dialogoLink(g, li) {
   const novo = li === undefined;
-  const l = novo ? { nome: "", url: "" } : g.links[li];
+  const l = novo ? { nome: "", url: "", icone: "" } : g.links[li];
   dialogo({
     titulo: novo ? "Novo link em “" + g.nome + "”" : "Editar link",
     campos: [
       { rotulo: "Nome", valor: l.nome, dica: "ex.: Meu link" },
       { rotulo: "Endereço", valor: l.url, dica: "https://... ou caminho" },
+      { rotulo: "Ícone (URL, opcional)", valor: l.icone || "", dica: "https://.../favicon.ico", opcional: true },
     ],
-    aoSalvar: ([nome, url]) => {
+    aoSalvar: ([nome, url, icone]) => {
       const urlNormalizada = normalizarUrl(url);
       if (!nome || !urlNormalizada) {
         alert("Informe nome e endereço válido.");
         return false;
       }
-      if (novo) g.links.push({ nome, url: urlNormalizada });
-      else g.links[li] = { nome, url: urlNormalizada };
+      const iconeNormalizado = normalizarUrl(icone);
+      const link = { nome, url: urlNormalizada };
+      if (iconeNormalizado && /^https?:\/\//i.test(iconeNormalizado)) link.icone = iconeNormalizado;
+      if (novo) g.links.push(link);
+      else g.links[li] = link;
       salvar();
       desenhar();
     },
@@ -370,8 +403,8 @@ function desenhar() {
     const ul = el("ul");
     linksVisiveis.forEach(({ l, li }) => {
       const a = el("a");
-      const fav = faviconUrl(l.url);
-      if (fav) a.append(el("img", { className: "favicon", src: fav, alt: "", width: 16, height: 16, loading: "lazy", onerror: (ev) => { ev.target.style.display = "none"; } }));
+      const fav = criarFavicon(l);
+      if (fav) a.append(fav);
       a.append(el("span", { className: "link-nome", textContent: l.nome }));
       const item = el("li", { dataset: { g: String(gi), l: String(li) } });
       if (editando) {
@@ -396,9 +429,10 @@ function desenhar() {
         item.ondragend = () => { arrasto = null; limparAlvos(); };
         item.append(el("span", { className: "alca", textContent: "⋮⋮" }), a, el("button", { type: "button", className: "x", textContent: "×", title: "Remover link", onclick: () => { g.links.splice(li, 1); salvar(); desenhar(); } }));
       } else {
+        const abrirNovaAba = estado.abrirNovaAba !== false;
         a.href = normalizarUrl(l.url);
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
+        a.target = abrirNovaAba ? "_blank" : "_self";
+        a.rel = abrirNovaAba ? "noopener noreferrer" : "";
         item.append(a);
       }
       ul.append(item);
@@ -479,6 +513,14 @@ function desenhar() {
     ),
 
     el("section", { className: "painel-secao" },
+      el("h3", { textContent: "Comportamento" }),
+      el("div", { className: "painel-linha" },
+        el("label", { htmlFor: "abrirNovaAba", textContent: "Abrir links em nova aba" }),
+        el("input", { id: "abrirNovaAba", type: "checkbox", checked: estado.abrirNovaAba !== false, onchange: (ev) => { estado.abrirNovaAba = ev.target.checked; salvar(); desenhar(); } })
+      )
+    ),
+
+    el("section", { className: "painel-secao" },
       el("h3", { textContent: "Cores" }),
       el("div", { className: "acoes" },
         el("button", { type: "button", textContent: "Cor do site", onclick: () => dialogo({ titulo: "Cor do site", campos: [{ rotulo: "Cor", tipo: "color", valor: corSite() }], aoSalvar: ([cor]) => { if (corValida(cor)) estado.cor = cor; salvar(); desenhar(); } }) }),
@@ -553,12 +595,12 @@ function filtrarKeyboard() {
   achados.forEach((it, i) => {
     const filhos = [];
     if (it.tipo === "link") {
-      const fav = faviconUrl(it.link.url);
-      if (fav) filhos.push(el("img", { className: "favicon", src: fav, alt: "", width: 16, height: 16, loading: "lazy", onerror: (ev) => { ev.target.style.display = "none"; } }));
+      const fav = criarFavicon(it.link);
+      if (fav) filhos.push(fav);
     }
     filhos.push(el("span", { textContent: it.nome }), el("span", { className: "g", textContent: it.grupo }));
     const li = el("li", {}, ...filhos);
-    li.onclick = (ev) => escolherKeyboard(it, ev.ctrlKey);
+    li.onclick = (ev) => escolherKeyboard(it, ev.ctrlKey || undefined);
     li.onmousemove = () => { if (sel !== i) { sel = i; marcarKeyboard(); } };
     lista.append(li);
   });
