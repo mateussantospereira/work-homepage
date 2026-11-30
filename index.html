@@ -3,10 +3,27 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Home Page</title>
-    <link rel="icon" type="image/png" sizes="48x48" href="./icons/icon-light.png" />
-    <link rel="icon" type="image/png" sizes="48x48" href="./icons/icon-light.png" media="(prefers-color-scheme: light)" />
-    <link rel="icon" type="image/png" sizes="48x48" href="./icons/icon-dark.png" media="(prefers-color-scheme: dark)" />
+    <title>Início</title>
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="48x48"
+      href="./icons/icon-light.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="48x48"
+      href="./icons/icon-light.png"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="48x48"
+      href="./icons/icon-dark.png"
+      media="(prefers-color-scheme: dark)"
+    />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -23,7 +40,9 @@
             type="button"
             title="Atalho: /"
             aria-label="Buscar (atalho /)"
-          >/</button>
+          >
+            /
+          </button>
           <div
             class="ambientes"
             id="ambientes"
@@ -57,9 +76,16 @@
       </form>
 
       <div class="grupos" id="grupos"></div>
-      <p id="sem-resultados" class="sem-resultados oculto">Nenhum link encontrado.</p>
+      <p id="sem-resultados" class="sem-resultados oculto">
+        Nenhum link encontrado.
+      </p>
       <div id="painel"></div>
-      <input id="arquivo" class="oculto" type="file" accept=".json,application/json" />
+      <input
+        id="arquivo"
+        class="oculto"
+        type="file"
+        accept=".json,application/json"
+      />
     </main>
 
     <dialog id="dlg"><form></form></dialog>
