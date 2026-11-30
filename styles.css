@@ -11,9 +11,14 @@
   --accent: #62d84e;
   --space: 24px;
   --max-width: 1040px;
+  --pad-x: 13px;
+  --item-h: 40px;
+  --group-pad-y: 8px;
   --cor: var(--accent);
   color-scheme: dark;
-  --font-family: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-family:
+    ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
   font-family: var(--font-family);
   font-weight: 400;
   letter-spacing: normal;
@@ -239,7 +244,8 @@ button.danger:hover {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px 8px 38px;
+  padding: var(--group-pad-y) var(--pad-x) var(--group-pad-y)
+    calc(var(--pad-x) + 24px);
   background: var(--panel-2);
   border-bottom: 1px solid var(--line);
 }
@@ -293,7 +299,7 @@ li.alvo-depois {
 }
 
 .editando li .alca {
-  margin-left: 14px;
+  margin-left: var(--pad-x);
   margin-right: 0;
 }
 
@@ -303,8 +309,8 @@ li a {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  min-height: 40px;
-  padding: 0 14px;
+  min-height: var(--item-h);
+  padding: 0 var(--pad-x);
   color: var(--text);
   text-decoration: none;
   text-transform: var(--link-transform);
@@ -362,9 +368,9 @@ li .x {
 
 .add {
   width: 100%;
-  min-height: 40px;
+  min-height: var(--item-h);
   margin-top: auto;
-  padding: 0 14px;
+  padding: 0 var(--pad-x);
   color: var(--muted);
   text-align: left;
   background: transparent;
