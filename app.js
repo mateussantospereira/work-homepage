@@ -523,8 +523,10 @@ document.getElementById("arquivo").onchange = async (ev) => {
 
 function atualizarData() {
   const d = new Date();
+  const dias = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  const meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   document.getElementById("relogio").textContent = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  document.getElementById("data").textContent = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+  document.getElementById("data").textContent = `${dias[d.getDay()]}, ${String(d.getDate()).padStart(2, "0")} ${meses[d.getMonth()]} ${d.getFullYear()}`;
 }
 
 document.getElementById("buscaAtalho").onclick = () => abrirBuscaKeyboard();

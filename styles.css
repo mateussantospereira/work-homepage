@@ -81,7 +81,7 @@ h1 {
 .data {
   margin: 0;
   color: var(--muted);
-  font-size: 18px;
+  font-size: 20px;
   font-variant-numeric: tabular-nums;
 }
 
